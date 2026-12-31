@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:var(--paper)}
 html:has(dialog[open]){overflow:hidden}
-body{margin:0 auto;max-width:640px;background:var(--paper);color:var(--ink);font:16px/1.7 var(--go);overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(110px + env(safe-area-inset-bottom))}
+body{margin:0 auto;max-width:640px;background:var(--paper);color:var(--ink);font:16px/1.7 var(--go);overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(150px + env(safe-area-inset-bottom))}
 /* 時計や充電の文字は白なので、その後ろを紺にする */
 body::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--ink)}
 h1,h2,h3,p,dl,dd,figure{margin:0}h1,h2,h3{font-family:var(--min);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
@@ -66,12 +66,10 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <button id="bar" hidden></button>
 
 <style>
-#tools{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:10px 14px 8px}
-#tools button{color:var(--soft);border-bottom:2px solid transparent}
-#tools button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
-#tools select{margin-left:auto;border:0;background:none;height:44px;font-size:16px;max-width:100%}
-#find{display:flex;gap:6px;margin:0 6px 14px 14px}#open{flex:none;width:44px;display:grid;place-items:center}
-#q{flex:1;height:44px;border:0;border-radius:14px;background:#f1f1f1;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+#tools{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 8px 14px}
+#tools select{border:0;background:none;height:44px;font-size:16px;font-weight:600}
+#open{width:44px;display:grid;place-items:center}
+#q{display:block;width:calc(100% - 28px);margin:0 14px 14px;height:44px;border:0;border-radius:14px;background:#f1f1f1;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
 #list{list-style:none;margin:0;padding:0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
 #list button{display:block;width:100%;text-align:left}
 #list .pic{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--blush)}
@@ -84,19 +82,28 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hrt{position:absolute;right:8px;top:8px;width:42px;color:var(--rose);background:#fff;border-radius:50%;padding:7px}
 #none{margin:8px 18px;padding:36px 22px;background:var(--blush);display:grid;gap:14px;justify-items:start}
 #none h3{font-size:24px}
-#addbar{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:auto;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#fff}
-#add{width:100%}
+#nav{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 8px))}
+#nav button{display:grid;justify-items:center;align-content:center;gap:3px;height:58px;font-size:12px;line-height:1.2;color:var(--soft)}
+#nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#nav [aria-current]{color:var(--ink);font-weight:700}
+#nav [aria-current] svg{fill:currentColor}#nav [aria-current] .o{fill:none;stroke-width:2.9}
+#add{position:fixed;z-index:5;right:max(16px,calc(50vw - 304px));bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px #0a214755}
 </style>
 <main>
   <div id="tools">
-    <button data-f="all" aria-pressed="true">すべて</button><button data-f="yet" aria-pressed="false">これから</button><button data-f="done" aria-pressed="false">かなえた</button>
     <select id="sort" aria-label="並べ替え"><option value="no">番号順</option><option value="new">新しい順</option><option value="due">期限が近い順</option><option value="hi">金額が高い順</option><option value="lo">金額が低い順</option></select>
+    <button id="open" aria-label="共有と設定"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M2 22c0-5 3-8 7-8s7 3 7 8M17 5.5a4 4 0 0 1 0 7M19 15c3 1 5 3.500 5 7"/></svg></button>
   </div>
-  <div id="find"><input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off"><button id="open" aria-label="共有と設定"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M2 22c0-5 3-8 7-8s7 3 7 8M17 5.5a4 4 0 0 1 0 7M19 15c3 1 5 3.500 5 7"/></svg></button></div>
+  <input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off" hidden>
   <div id="none" hidden></div>
   <ol id="list"></ol>
 </main>
-<div id="addbar"><button id="add" class="main">やりたいことを追加する</button></div>
+<button id="add" aria-label="やりたいことを追加する"><svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M13 4v18M4 13h18"/></svg></button>
+<nav id="nav" aria-label="表示の切り替え">
+  <button data-f="yet" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></svg>これから</button>
+  <button data-f="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.300A4.900 4.900 0 0 1 12 6.300a4.900 4.900 0 0 1 9.500 2c0 3.700-2.500 7.200-9.500 12.200z"/></svg>かなえた</button>
+  <button data-f="all"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="m15.700 15.700 5.300 5.300"/></svg>検索</button>
+</nav>
 
 <style>
 dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:none;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
@@ -189,7 +196,7 @@ const del = (s, k) => tx(s, 'readwrite', o => o.delete(k));
    queue = まだ送っていない変更（送れるまで端末に残る）
    items = base に queue を重ねたもの（画面に出す内容） */
 let base = {}, queue = [], items = [], cfg = { me: '', db: '', room: '', skip: '' };
-let filter = 'all', sort = 'no', cur = null, status = 'local', es = null, busy = false, retry = 0;
+let filter = 'yet', sort = 'no', cur = null, status = 'local', es = null, busy = false, retry = 0;
 
 const applyAt = (root, path, val, merge) => {
   const k = path.split('/').filter(Boolean);
@@ -309,15 +316,16 @@ function render() {
   if (sort === 'hi') v.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1));
   if (sort === 'lo') v.sort((a, b) => (a.cost ?? 1e15) - (b.cost ?? 1e15));
   const ql = $('q').value.normalize('NFKC').trim().toLowerCase();
-  if (ql) v = v.filter(x => (x.title + ' ' + x.memo).normalize('NFKC').toLowerCase().includes(ql));
+  if (ql && filter === 'all') v = v.filter(x => (x.title + ' ' + x.memo).normalize('NFKC').toLowerCase().includes(ql));
   const html = v.map(x => {
     const n = x.photos.length, meta = x.done ? `${jp(x.done)}にかなえた` : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('<br>');
     return `<li><button data-id="${esc(x.id)}"><div class="pic${n ? '' : ' nop'}">${n ? img('t', x.photos[0]) : ''}<div class="n">${x.no}</div>${n > 1 ? `<i aria-label="写真${n}枚">${n}</i>` : ''}${x.done ? HEART('hrt') : ''}</div><h3>${esc(x.title)}</h3><p class="meta">${meta}</p></button></li>`;
   }).join('');
   if (html !== render.last) { render.last = html; $('list').innerHTML = html; load($('list')); }
   $('none').hidden = !!v.length;
-  if (!v.length) $('none').innerHTML = !items.length ? '<h3>最初の1つは、なんにする？</h3><p>行きたい場所、食べたいもの、いつか叶えたいこと。思いついたものから書いてみてください。</p>' : ql ? '<h3>見つかりませんでした</h3><p>別の言葉で検索してみてください。</p>' : filter === 'done' ? '<h3>かなえたことが、ここに並びます</h3><p>やりたいことを開いて「かなえた」を押すと記録されます。</p>' : '<h3>ぜんぶ、かなえました</h3>';
-  $('add').textContent = items.length >= MAX ? '100個そろいました' : 'やりたいことを追加する'; $('add').disabled = items.length >= MAX;
+  const say = (h, p) => `<h3>${h}</h3>${p ? `<p>${p}</p>` : ''}`;
+  if (!v.length) $('none').innerHTML = filter === 'done' ? say('かなえたことが、ここに並びます', 'やりたいことを開いて「かなえた」を押すと、ここに移ります。') : !items.length ? say('最初の1つは、なんにする？', '右下の＋から追加できます。行きたい場所、食べたいもの、いつか叶えたいこと。思いついたものから書いてみてください。') : filter === 'all' ? say('見つかりませんでした', '別の言葉で検索してみてください。') : say('ぜんぶ、かなえました', '右下の＋から、次のやりたいことを追加できます。');
+
   bar(); if ($('dv').open) detail();
 }
 const show = d => { if (!d.open) d.showModal(); d.scrollTop = 0; };
@@ -353,7 +361,7 @@ $('dv').onclick = e => {
   if (a === 'prev' || a === 'next') g.scrollBy({ left: g.clientWidth * (a === 'next' ? 1 : -1), behavior: 'smooth' });
   if (a === 'close') $('dv').close();
   if (a === 'edit') form(x);
-  if (a === 'done') { push({ m: 'PATCH', p: 'items/' + x.id, b: { done: today() } }); $('dv').scrollTop = 1e6; }
+  if (a === 'done') { push({ m: 'PATCH', p: 'items/' + x.id, b: { done: today() } }); toast('「かなえた」に移しました'); $('dv').scrollTop = 1e6; }
   if (a === 'undo') push({ m: 'PATCH', p: 'items/' + x.id, b: { done: null } });
   if (a === 'del' && confirm(`「${x.title}」を削除しますか？\n2人のリストから消え、元に戻せません。`)) {
     $('dv').close(); push({ m: 'DELETE', p: 'items/' + x.id }, ...dropPhotos(x.photos)); toast('削除しました');
@@ -413,7 +421,7 @@ $('fm').querySelector('form').onsubmit = async e => {
     tail = dropPhotos(ed.photos.filter(p => !v.photos.includes(p)));
   } else ops.push({ m: 'PUT', p: 'items/' + Date.now().toString(36) + uid(6), b: { ...v, by: cfg.me, at: Date.now() } });
   unused.forEach(p => { del('ph', 'f/' + p); del('ph', 't/' + p); });
-  $('fm').close(); toast('保存しました');
+  $('fm').close(); toast('保存しました'); if (!ed && filter !== 'yet') tab('yet');
   try { await push(...ops, ...tail); } catch { toast('このiPhoneに保存できませんでした。空き容量を確認してください'); }
 };
 
@@ -485,9 +493,19 @@ $('st').onclick = async e => {
   }
 };
 
-$('add').onclick = () => form(); $('open').onclick = $('bar').onclick = settings;
+$('add').onclick = () => items.length >= MAX ? toast('もう100個そろっています') : form(); $('open').onclick = $('bar').onclick = settings;
 $('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
-$('tools').onclick = e => { const f = e.target.dataset.f; if (!f) return; filter = f; $('tools').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); render(); };
+const tops = {};
+function tab(f) {
+  if (f === filter) scrollTo({ top: 0, behavior: 'smooth' });
+  else {
+    tops[filter] = scrollY; filter = f; $('q').hidden = f !== 'all';
+    $('nav').querySelectorAll('button').forEach(b => b.dataset.f === f ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    render(); scrollTo(0, tops[f] || 0);
+  }
+  if (f === 'all' && !$('q').value) $('q').focus({ preventScroll: true });
+}
+$('nav').onclick = e => { const b = e.target.closest('[data-f]'); if (b) tab(b.dataset.f); };
 $('q').oninput = render;
 $('sort').onchange = e => { sort = e.target.value; try { localStorage.sort100 = sort; } catch {} render(); };
 
