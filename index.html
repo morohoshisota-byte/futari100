@@ -15,7 +15,7 @@
 <link rel="icon" href="icon.png">
 <style>
 /* --tp: 時計とiOSのぼかしを避ける上の余白  --sb: 下の余白 */
-:root{--tp:calc(env(safe-area-inset-top) + min(30px,env(safe-area-inset-top)));--sb:env(safe-area-inset-bottom)}
+:root{--tp:calc(env(safe-area-inset-top) + min(38px,env(safe-area-inset-top)));--sb:env(safe-area-inset-bottom)}
 :root.gap{--sb:0px}
 /* iPhoneで下に帯が残る不具合の対策: 起動時に画面全体の高さを指定すると、下端まで広がる */
 @media (display-mode:standalone){html{height:100vh}html.start,.start body{height:100vh;overflow:hidden}}
@@ -24,16 +24,20 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:var(--paper)}
 html:has(dialog[open]){overflow:hidden}
-body{margin:0 auto;max-width:640px;background:var(--paper);color:var(--ink);font:16px/1.7 var(--go);overflow-x:clip;padding:var(--tp) 0 calc(150px + var(--sb))}
+body{margin:0 auto;max-width:640px;background:var(--paper);color:var(--ink);font:16px/1.7 var(--go);overflow-x:clip;padding:0 0 calc(150px + var(--sb))}
 /* iOS 25以前は時計の文字が白いので、その後ろを紺にする */
 @supports not (anchor-name:--a){:root{--tp:env(safe-area-inset-top)}body::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--ink)}.top{border-top:env(safe-area-inset-top) solid var(--ink)!important;padding-top:4px!important}}
 h1,h2,h3,p,dl,dd,figure{margin:0}h1,h2,h3{font-family:var(--min);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;color:inherit;border-radius:0}
 button{background:none;border:0;padding:0;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+:focus{outline:none}
+@media (hover:hover){button:focus-visible,select:focus-visible,summary:focus-visible{box-shadow:0 0 0 3px #0a214740}}
+/* iPhone標準の部品に合わせた、角の丸いグレーの欄 */
+:root{--fill:#7676801f;--sys:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+select{-webkit-appearance:none;appearance:none}
 .n{font-family:var(--didot);font-style:italic;font-weight:700;line-height:.9;font-variant-numeric:lining-nums}
-.main{background:var(--ink);color:#fff;font-weight:600;padding:0 24px;min-height:54px}
-.line{border:1px solid var(--ink);padding:0 20px}
+.main{border-radius:14px;font-family:var(--sys);background:var(--ink);color:#fff;font-weight:600;padding:0 24px;min-height:54px}
+.line{border-radius:12px;font-family:var(--sys);background:var(--fill);font-weight:600;padding:0 18px}
 .link{text-decoration:underline;text-underline-offset:4px;color:var(--soft)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -69,13 +73,16 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #bar.bad{background:var(--red)}
 </style>
 <h1>死ぬまでに2人でしたい100のコト</h1>
-<button id="bar" hidden></button>
-
 <style>
+/* iOSのぼかしは消せないので、白い見出しを固定して、写真がぼかしの下に入らないようにする */
+#head{position:sticky;top:0;z-index:4;background:#fff;padding-top:var(--tp);margin-bottom:6px}
 #tools{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 8px 14px}
-#tools select{border:0;background:none;height:44px;font-size:16px;font-weight:600}
-#open{width:44px;display:grid;place-items:center}
-#q{display:block;width:calc(100% - 28px);margin:0 14px 14px;height:44px;border:0;border-radius:14px;background:#f1f1f1;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+#sort{field-sizing:content;max-width:70%;border:0;border-radius:99px;height:38px;padding:0 16px 0 36px;font:600 16px/38px var(--sys);background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230a2147' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V4M3 7l3-3 3 3M14 4v12M11 13l3 3 3-3'/%3E%3C/svg%3E") 12px 50%/18px no-repeat}
+#open{width:38px;height:38px;min-height:0;margin-right:8px;border-radius:50%;background:var(--fill);display:grid;place-items:center}#open svg{width:22px;height:22px}
+#find{position:relative;margin:0 14px 10px}
+#q{display:block;width:100%;height:40px;border:0;border-radius:12px;padding:0 40px 0 36px;font:17px/1.3 var(--sys);-webkit-appearance:none;appearance:none;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237c7c84' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 8.500a5.500 5.500 0 1 1-11 0 5.500 5.500 0 0 1 11 0zM12.700 12.700L17 17'/%3E%3C/svg%3E") 9px 50%/20px no-repeat}
+#q::placeholder{color:#7c7c84;opacity:1}#q::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;right:0;top:-2px;width:40px;height:44px;display:grid;place-items:center}#qx i{width:18px;height:18px;border-radius:50%;background:#8e8e93;color:#fff;font:700 13px/17px var(--sys);text-align:center}
 #list{list-style:none;margin:0;padding:0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
 #list button{display:block;width:100%;text-align:left}
 #list .pic{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--blush)}
@@ -96,11 +103,14 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #add{position:fixed;z-index:5;right:max(16px,calc(50vw - 304px));bottom:calc(76px + var(--sb));width:58px;height:58px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px #0a214755}
 </style>
 <main>
+  <div id="head">
   <div id="tools">
     <select id="sort" aria-label="並べ替え"><option value="no">番号順</option><option value="new">新しい順</option><option value="due">期限が近い順</option><option value="hi">金額が高い順</option><option value="lo">金額が低い順</option></select>
     <button id="open" aria-label="共有と設定"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M2 22c0-5 3-8 7-8s7 3 7 8M17 5.5a4 4 0 0 1 0 7M19 15c3 1 5 3.500 5 7"/></svg></button>
   </div>
-  <input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off" hidden>
+  <div id="find" hidden><input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off"><button id="qx" aria-label="検索の文字を消す" hidden><i>×</i></button></div>
+  <button id="bar" hidden></button>
+  </div>
   <div id="none" hidden></div>
   <ol id="list"></ol>
 </main>
@@ -137,17 +147,18 @@ dialog::backdrop{background:#0a2147aa}
 <style>
 #fm label,#fm .lab{display:block;font-weight:600;font-size:15px;margin-top:28px}
 #fm small,#st small{color:var(--soft);font-weight:400;font-size:14px}
-#fm input:not([type=file]),#fm textarea,#st textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--ink);background:none;padding:10px 0;outline-offset:4px;font-size:17px}
-#fm #title{font:600 24px/1.4 var(--min)}
+#fm input:not([type=file]),#fm textarea,#st textarea{display:block;width:100%;border:0;border-radius:12px;background:var(--fill);padding:12px 14px;margin-top:8px;font:17px/1.5 var(--sys);-webkit-appearance:none;appearance:none}
+#fm ::placeholder{color:#8a8a92;opacity:1}
+#fm #title{font:600 21px/1.4 var(--min)}
 #fm textarea{min-height:120px;resize:vertical;line-height:1.8}
 .pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.pics>*{aspect-ratio:3/4;position:relative;background:var(--blush);min-height:0}
+.pics>*{border-radius:10px;overflow:hidden;aspect-ratio:3/4;position:relative;background:var(--blush);min-height:0}
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .pics .mk{position:absolute;inset:0;width:100%;height:100%}
-.pics b{position:absolute;left:0;bottom:0;background:var(--ink);color:#fff;font-size:13px;line-height:1;padding:6px;pointer-events:none}
-.pics .rm{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;justify-content:flex-end}.pics .rm i{width:26px;height:26px;background:var(--ink);color:#fff;font:18px/25px var(--go);text-align:center}
-.pics .pick{border:1px dashed var(--ink);background:none;display:grid;place-items:center;font-size:14px;text-align:center;line-height:1.5}
-.when{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}.when select{height:50px;border:0;border-bottom:1px solid var(--ink);background:none;font-size:17px;width:100%}
+.pics b{position:absolute;left:5px;bottom:5px;border-radius:7px;background:var(--ink);color:#fff;font-size:13px;line-height:1;padding:6px;pointer-events:none}
+.pics .rm{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;justify-content:flex-end}.pics .rm i{width:26px;height:26px;background:var(--ink);color:#fff;font:18px/25px var(--go);text-align:center;border-radius:50%;margin:5px 5px 0 0}
+.pics .pick{background:var(--fill);display:grid;place-items:center;font-size:14px;text-align:center;line-height:1.5}
+.when{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.when{margin-top:8px}.when select{height:48px;border:0;border-radius:12px;padding:0 30px 0 14px;font:17px var(--sys);width:100%;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237c7c84' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4-4 4 4M6 12l4 4 4-4'/%3E%3C/svg%3E") calc(100% - 9px) 50%/18px no-repeat}.when select:disabled{opacity:.45}
 .yen{display:flex;align-items:center;gap:10px}.yen .n{font-size:28px;font-style:normal}
 #err{color:var(--red);font-weight:600;margin-top:16px}
 #st h3{font-size:22px;margin:0 0 8px}#st section{padding:26px 0;border-bottom:1px solid var(--line)}#st section:first-child{padding-top:4px}
@@ -505,14 +516,15 @@ const tops = {};
 function tab(f) {
   if (f === filter) scrollTo({ top: 0, behavior: 'smooth' });
   else {
-    tops[filter] = scrollY; filter = f; $('q').hidden = f !== 'all';
+    tops[filter] = scrollY; filter = f; $('find').hidden = f !== 'all';
     $('nav').querySelectorAll('button').forEach(b => b.dataset.f === f ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     render(); scrollTo(0, tops[f] || 0);
   }
   if (f === 'all' && !$('q').value) $('q').focus({ preventScroll: true });
 }
 $('nav').onclick = e => { const b = e.target.closest('[data-f]'); if (b) tab(b.dataset.f); };
-$('q').oninput = render;
+$('q').oninput = () => { $('qx').hidden = !$('q').value; render(); };
+$('qx').onclick = () => { $('q').value = ''; $('q').oninput(); $('q').focus(); };
 $('sort').onchange = e => { sort = e.target.value; try { localStorage.sort100 = sort; } catch {} render(); };
 
 (async () => {
