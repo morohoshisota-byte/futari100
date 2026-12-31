@@ -104,7 +104,6 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #list.rows .n{position:static;font-size:29px;text-align:center;color:var(--ink);text-shadow:none}
 #list.rows h3{margin:0;font-size:17px}#list.rows .meta{margin-top:1px}#list.rows .meta svg{width:17px;height:17px;color:var(--rose);vertical-align:-4px;margin-right:4px}
 #list.rows .ed{flex:none;width:54px;display:grid;place-items:center;color:var(--soft)}
-#list.rows .new .n,#list.rows .new h3{color:var(--soft)}
 #nav{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:max(4px,calc(var(--sb) - 8px))}
 #nav button{display:grid;justify-items:center;align-content:center;gap:3px;height:58px;font-size:12px;line-height:1.2;color:var(--soft)}
 #nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
@@ -347,13 +346,12 @@ function render() {
   const ql = $('q').value.normalize('NFKC').trim().toLowerCase();
   if (ql && filter === 'all') v = v.filter(x => (x.title + ' ' + x.memo).normalize('NFKC').toLowerCase().includes(ql));
   const PEN = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/></svg>';
-  const html = L ? v.map(x => `<li><button class="go" data-id="${esc(x.id)}"><div class="n">${x.no}</div><div><h3>${esc(x.title)}</h3><p class="meta">${x.done ? HEART('') + jp(x.done) + 'にかなえた' : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('　')}</p></div></button><button class="ed" data-ed="${esc(x.id)}" aria-label="${esc(x.title)}を編集">${PEN}</button></li>`).join('')
-    + (items.length < MAX ? `<li class="new"><button class="go" data-new><div class="n">${items.length + 1}</div><h3>やりたいことを追加する</h3></button></li>` : '') : v.map(x => {
+  const html = L ? v.map(x => `<li><button class="go" data-id="${esc(x.id)}"><div class="n">${x.no}</div><div><h3>${esc(x.title)}</h3><p class="meta">${x.done ? HEART('') + jp(x.done) + 'にかなえた' : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('　')}</p></div></button><button class="ed" data-ed="${esc(x.id)}" aria-label="${esc(x.title)}を編集">${PEN}</button></li>`).join('') : v.map(x => {
     const n = x.photos.length, meta = x.done ? `${jp(x.done)}にかなえた` : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('<br>');
     return `<li><button data-id="${esc(x.id)}"><div class="pic${n ? '' : ' nop'}">${n ? img('t', x.photos[0]) : ''}<div class="n">${x.no}</div>${n > 1 ? `<i aria-label="写真${n}枚">${n}</i>` : ''}${x.done ? HEART('hrt') : ''}</div><h3>${esc(x.title)}</h3><p class="meta">${meta}</p></button></li>`;
   }).join('');
   if (html !== render.last) { render.last = html; $('list').className = L ? 'rows' : ''; $('list').innerHTML = html; load($('list')); }
-  $('none').hidden = L || !!v.length; $('lh').hidden = !L; $('sort').hidden = L; $('lc').textContent = `${items.length} / ${MAX}`;
+  $('none').hidden = !!v.length; $('lh').hidden = !L; $('sort').hidden = L; $('lc').textContent = `${items.length} / ${MAX}`;
   const say = (h, p) => `<h3>${h}</h3>${p ? `<p>${p}</p>` : ''}`;
   if (!v.length) $('none').innerHTML = filter === 'done' ? say('かなえたことが、ここに並びます', 'やりたいことを開いて「かなえた」を押すと、ここに移ります。') : !items.length ? say('最初の1つは、なんにする？', '右下の＋から追加できます。行きたい場所、食べたいもの、いつか叶えたいこと。思いついたものから書いてみてください。') : filter === 'all' ? say('見つかりませんでした', '別の言葉で検索してみてください。') : say('ぜんぶ、かなえました', '右下の＋から、次のやりたいことを追加できます。');
 
@@ -526,7 +524,7 @@ $('st').onclick = async e => {
 };
 
 $('add').onclick = () => items.length >= MAX ? toast('もう100個そろっています') : form(); $('open').onclick = $('bar').onclick = settings;
-$('list').onclick = e => { const ed = e.target.closest('[data-ed]'); if (ed) return form(items.find(x => x.id === ed.dataset.ed)); if (e.target.closest('[data-new]')) return form(); const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
+$('list').onclick = e => { const ed = e.target.closest('[data-ed]'); if (ed) return form(items.find(x => x.id === ed.dataset.ed)); const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
 const tops = {};
 function tab(f) {
   if (f === filter) scrollTo({ top: 0, behavior: 'smooth' });
