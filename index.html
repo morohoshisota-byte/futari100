@@ -96,7 +96,16 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .hrt{position:absolute;right:8px;top:8px;width:42px;color:var(--rose);background:#fff;border-radius:50%;padding:7px}
 #none{margin:8px 18px;padding:36px 22px;background:var(--blush);display:grid;gap:14px;justify-items:start}
 #none h3{font-size:24px}
-#nav{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:max(4px,calc(var(--sb) - 8px))}
+/* 一覧 */
+#lh{font-size:22px;line-height:38px}#lh small{font:600 15px var(--sys);color:var(--soft);margin-left:10px}
+#list.rows{display:block;padding:0 0 0 14px}
+.rows li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+#list.rows .go{flex:1;display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;padding:11px 0;min-height:60px}
+#list.rows .n{position:static;font-size:29px;text-align:center;color:var(--ink);text-shadow:none}
+#list.rows h3{margin:0;font-size:17px}#list.rows .meta{margin-top:1px}#list.rows .meta svg{width:17px;height:17px;color:var(--rose);vertical-align:-4px;margin-right:4px}
+#list.rows .ed{flex:none;width:54px;display:grid;place-items:center;color:var(--soft)}
+#list.rows .new .n,#list.rows .new h3{color:var(--soft)}
+#nav{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:max(4px,calc(var(--sb) - 8px))}
 #nav button{display:grid;justify-items:center;align-content:center;gap:3px;height:58px;font-size:12px;line-height:1.2;color:var(--soft)}
 #nav svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 #nav [aria-current]{color:var(--ink);font-weight:700}
@@ -106,6 +115,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <main>
   <div id="head">
   <div id="tools">
+    <h2 id="lh" hidden>一覧<small id="lc"></small></h2>
     <select id="sort" aria-label="並べ替え"><option value="no">番号順</option><option value="new">新しい順</option><option value="due">期限が近い順</option><option value="hi">金額が高い順</option><option value="lo">金額が低い順</option></select>
     <button id="open" aria-label="共有と設定"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M2 22c0-5 3-8 7-8s7 3 7 8M17 5.5a4 4 0 0 1 0 7M19 15c3 1 5 3.500 5 7"/></svg></button>
   </div>
@@ -119,6 +129,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 <nav id="nav" aria-label="表示の切り替え">
   <button data-f="yet" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(45 12 12)" d="M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></svg>これから</button>
   <button data-f="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.300A4.900 4.900 0 0 1 12 6.300a4.900 4.900 0 0 1 9.500 2c0 3.700-2.500 7.200-9.500 12.200z"/></svg>かなえた</button>
+  <button data-f="list"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.500h12M9 12h12M9 18.500h12M3.500 5.500h.01M3.500 12h.01M3.500 18.500h.01"/></svg>一覧</button>
   <button data-f="all"><svg class="o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="m15.700 15.700 5.300 5.300"/></svg>検索</button>
 </nav>
 
@@ -327,20 +338,22 @@ function bar() {
 const stText = () => ({ live: '2人のリストはつながっています。', wait: '接続しています…', off: 'いまは接続できません。電波が戻ると自動で送ります。', denied: 'Firebaseに断られました。下の「ルール」が公開されているか確認してください。', local: '' })[status];
 
 function render() {
-  let v = items.filter(x => filter === 'all' || (filter === 'done') === !!x.done);
+  const L = filter === 'list'; let v = items.filter(x => L || filter === 'all' || (filter === 'done') === !!x.done);
   const far = x => x.due ? dueEnd(x.due) : '9999';
-  if (sort === 'new') v.reverse();
-  if (sort === 'due') v.sort((a, b) => far(a) < far(b) ? -1 : far(a) > far(b) ? 1 : 0);
-  if (sort === 'hi') v.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1));
-  if (sort === 'lo') v.sort((a, b) => (a.cost ?? 1e15) - (b.cost ?? 1e15));
+  if (L) { /* いつも番号順 */ } else if (sort === 'new') v.reverse();
+  if (!L && sort === 'due') v.sort((a, b) => far(a) < far(b) ? -1 : far(a) > far(b) ? 1 : 0);
+  if (!L && sort === 'hi') v.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1));
+  if (!L && sort === 'lo') v.sort((a, b) => (a.cost ?? 1e15) - (b.cost ?? 1e15));
   const ql = $('q').value.normalize('NFKC').trim().toLowerCase();
   if (ql && filter === 'all') v = v.filter(x => (x.title + ' ' + x.memo).normalize('NFKC').toLowerCase().includes(ql));
-  const html = v.map(x => {
+  const PEN = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/></svg>';
+  const html = L ? v.map(x => `<li><button class="go" data-id="${esc(x.id)}"><div class="n">${x.no}</div><div><h3>${esc(x.title)}</h3><p class="meta">${x.done ? HEART('') + jp(x.done) + 'にかなえた' : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('　')}</p></div></button><button class="ed" data-ed="${esc(x.id)}" aria-label="${esc(x.title)}を編集">${PEN}</button></li>`).join('')
+    + (items.length < MAX ? `<li class="new"><button class="go" data-new><div class="n">${items.length + 1}</div><h3>やりたいことを追加する</h3></button></li>` : '') : v.map(x => {
     const n = x.photos.length, meta = x.done ? `${jp(x.done)}にかなえた` : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('<br>');
     return `<li><button data-id="${esc(x.id)}"><div class="pic${n ? '' : ' nop'}">${n ? img('t', x.photos[0]) : ''}<div class="n">${x.no}</div>${n > 1 ? `<i aria-label="写真${n}枚">${n}</i>` : ''}${x.done ? HEART('hrt') : ''}</div><h3>${esc(x.title)}</h3><p class="meta">${meta}</p></button></li>`;
   }).join('');
-  if (html !== render.last) { render.last = html; $('list').innerHTML = html; load($('list')); }
-  $('none').hidden = !!v.length;
+  if (html !== render.last) { render.last = html; $('list').className = L ? 'rows' : ''; $('list').innerHTML = html; load($('list')); }
+  $('none').hidden = L || !!v.length; $('lh').hidden = !L; $('sort').hidden = L; $('lc').textContent = `${items.length} / ${MAX}`;
   const say = (h, p) => `<h3>${h}</h3>${p ? `<p>${p}</p>` : ''}`;
   if (!v.length) $('none').innerHTML = filter === 'done' ? say('かなえたことが、ここに並びます', 'やりたいことを開いて「かなえた」を押すと、ここに移ります。') : !items.length ? say('最初の1つは、なんにする？', '右下の＋から追加できます。行きたい場所、食べたいもの、いつか叶えたいこと。思いついたものから書いてみてください。') : filter === 'all' ? say('見つかりませんでした', '別の言葉で検索してみてください。') : say('ぜんぶ、かなえました', '右下の＋から、次のやりたいことを追加できます。');
 
@@ -439,8 +452,9 @@ $('fm').querySelector('form').onsubmit = async e => {
     tail = dropPhotos(ed.photos.filter(p => !v.photos.includes(p)));
   } else ops.push({ m: 'PUT', p: 'items/' + Date.now().toString(36) + uid(6), b: { ...v, by: cfg.me, at: Date.now() } });
   unused.forEach(p => { del('ph', 'f/' + p); del('ph', 't/' + p); });
-  $('fm').close(); toast('保存しました'); if (!ed && filter !== 'yet') tab('yet');
-  try { await push(...ops, ...tail); } catch { toast('このiPhoneに保存できませんでした。空き容量を確認してください'); }
+  $('fm').close(); toast('保存しました'); if (!ed && filter !== 'yet' && filter !== 'list') tab('yet');
+  const down = !ed && filter === 'list';
+  try { const p = push(...ops, ...tail); if (down) scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); await p; } catch { toast('このiPhoneに保存できませんでした。空き容量を確認してください'); }
 };
 
 /* 共有と設定 */
@@ -512,7 +526,7 @@ $('st').onclick = async e => {
 };
 
 $('add').onclick = () => items.length >= MAX ? toast('もう100個そろっています') : form(); $('open').onclick = $('bar').onclick = settings;
-$('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
+$('list').onclick = e => { const ed = e.target.closest('[data-ed]'); if (ed) return form(items.find(x => x.id === ed.dataset.ed)); if (e.target.closest('[data-new]')) return form(); const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
 const tops = {};
 function tab(f) {
   if (f === filter) scrollTo({ top: 0, behavior: 'smooth' });
