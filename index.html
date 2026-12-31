@@ -54,48 +54,20 @@ window.splash = new Promise(ok => { const e = document.getElementById('sp'), end
 <!-- /起動画面 -->
 
 <style>
-#first{height:calc(100svh - 80px - env(safe-area-inset-bottom));min-height:560px;max-height:900px;display:flex;flex-direction:column}
-#cover{position:relative;flex:1;background:var(--pink);overflow:hidden;isolation:isolate}
-#cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-#cover.photo{color:#fff}
-#cover.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a214799,#0a214722 42%,#0a214722 52%,#0a2147d9)}
-#mast{padding:22px 18px 0;position:relative}
-#mast span{display:block;font-size:clamp(20px,6vw,34px)}
-#mast .n{font-size:min(54vw,340px);line-height:.86;letter-spacing:-.05em;margin:6px 0 0 -.02em;white-space:nowrap}
-#mast .koto{text-align:right;margin-top:4px;padding-right:4px}
-#burst{position:absolute;right:16px;top:20px;width:52px}
-#wave{position:absolute;left:0;bottom:24%;width:100%;z-index:-1}
-.photo #wave{display:none}
-#open{position:absolute;right:6px;bottom:14px;width:48px;height:48px;display:grid;place-items:center}
-#lines{position:absolute;left:18px;right:64px;bottom:22px}
-#lines button{display:block;text-align:left;font:600 19px/1.4 var(--min);min-height:44px;padding:4px 0;overflow-wrap:anywhere}
-#lines small{font:13px/1.4 var(--go);display:block}
-#names{font:italic 26px/1.3 "Snell Roundhand","Savoye LET",cursive;margin-bottom:8px}
-#bar{display:block;flex:none;width:100%;background:var(--ink);color:#fff;text-align:left;padding:12px 18px;font-size:15px;line-height:1.5}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#bar{display:block;width:100%;background:var(--ink);color:#fff;text-align:left;padding:12px 18px;font-size:15px;line-height:1.5}
 #bar.bad{background:var(--red)}
 </style>
-<div id="first">
+<h1>死ぬまでに2人でしたい100のコト</h1>
 <button id="bar" hidden></button>
-<header id="cover">
-  <div id="mast">
-    <h1><span>死ぬまでに2人でしたい</span><span class="n">100</span><span class="koto">のコト</span></h1>
-    <svg id="burst" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><path d="M12 22 17 6M29 30 46 13M35 45 54 38"/></svg>
-  </div>
-  <svg id="wave" viewBox="0 0 400 200" fill="none" stroke="#fff" stroke-linecap="round" aria-hidden="true"><path stroke-width="7" d="M-10 176C70 168 158 126 196 58 214 20 178 2 160 46 140 8 98 28 112 70 130 118 220 118 290 84 330 64 370 62 410 78"/></svg>
-  <div id="lines"></div>
-  <button id="open" aria-label="共有と設定"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M2 22c0-5 3-8 7-8s7 3 7 8M17 5.5a4 4 0 0 1 0 7M19 15c3 1 5 3.500 5 7"/></svg></button>
-</header>
-</div>
 
 <style>
-#sum{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:34px 18px 14px}
-#sum h2{font-size:26px}#sum .big{font-size:58px;color:var(--ink)}#sum small{font-size:14px;color:var(--soft);display:block}
-#prog{height:6px;margin:0 18px;background:var(--blush)}#prog i{display:block;height:100%;background:var(--rose);transition:width .5s}
-#tools{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:12px 18px;margin-bottom:12px}
+#tools{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:10px 14px 8px}
 #tools button{color:var(--soft);border-bottom:2px solid transparent}
 #tools button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
 #tools select{margin-left:auto;border:0;background:none;height:44px;font-size:16px;max-width:100%}
-#q{display:block;width:calc(100% - 28px);margin:0 14px 14px;height:44px;border:0;border-radius:14px;background:#f1f1f1;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+#find{display:flex;gap:6px;margin:0 6px 14px 14px}#open{flex:none;width:44px;display:grid;place-items:center}
+#q{flex:1;height:44px;border:0;border-radius:14px;background:#f1f1f1;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
 #list{list-style:none;margin:0;padding:0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
 #list button{display:block;width:100%;text-align:left}
 #list .pic{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--blush)}
@@ -112,13 +84,11 @@ window.splash = new Promise(ok => { const e = document.getElementById('sp'), end
 #add{width:100%}
 </style>
 <main>
-  <section id="sum"><h2>ふたりのリスト<small id="cost"></small></h2><p style="text-align:right;white-space:nowrap"><span class="n big" id="cnt">0</span><small>かなえた数</small></p></section>
-  <div id="prog"><i style="width:0"></i></div>
   <div id="tools">
     <button data-f="all" aria-pressed="true">すべて</button><button data-f="yet" aria-pressed="false">これから</button><button data-f="done" aria-pressed="false">かなえた</button>
     <select id="sort" aria-label="並べ替え"><option value="no">番号順</option><option value="new">新しい順</option><option value="due">期限が近い順</option><option value="hi">金額が高い順</option><option value="lo">金額が低い順</option></select>
   </div>
-  <input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off">
+  <div id="find"><input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off"><button id="open" aria-label="共有と設定"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M2 22c0-5 3-8 7-8s7 3 7 8M17 5.5a4 4 0 0 1 0 7M19 15c3 1 5 3.500 5 7"/></svg></button></div>
   <div id="none" hidden></div>
   <ol id="list"></ol>
 </main>
@@ -327,21 +297,7 @@ function bar() {
 }
 const stText = () => ({ live: '2人のリストはつながっています。', wait: '接続しています…', off: 'いまは接続できません。電波が戻ると自動で送ります。', denied: 'Firebaseに断られました。下の「ルール」が公開されているか確認してください。', local: '' })[status];
 
-let coverKey = '';
-async function cover() {
-  const ph = items.filter(x => x.photos.length), t = new Date();
-  const pick = ph.length ? ph[(t.getFullYear() * 372 + t.getMonth() * 31 + t.getDate()) % ph.length] : null; // 表紙は日替わり
-  const next = items.filter(x => !x.done && x.due).sort((a, b) => dueEnd(a.due) < dueEnd(b.due) ? -1 : 1).slice(0, 2);
-  $('lines').innerHTML = `<p id="names">Sota &amp; Emiho</p>` + next.map(x => `<button data-id="${esc(x.id)}">${esc(x.title)}<small>${leftT(x.due)}</small></button>`).join('');
-  const key = pick ? pick.photos[0] : ''; if (key === coverKey) return; coverKey = key;
-  const src = key && (await photo('f', key) || await photo('t', key)); if (coverKey !== key) return;
-  $('cover').querySelector(':scope>img')?.remove(); $('cover').classList.toggle('photo', !!src);
-  if (src) { const i = new Image(); i.alt = ''; i.src = src; $('cover').prepend(i); } else coverKey = '';
-}
 function render() {
-  const done = items.filter(x => x.done).length, yet = items.filter(x => !x.done), sumY = yet.reduce((a, x) => a + (x.cost || 0), 0);
-  $('cnt').textContent = done; $('prog').firstElementChild.style.width = Math.min(100, done) + '%';
-  $('cost').textContent = `${items.length}個を記入${sumY ? `、これから ${yen(sumY)}` : ''}`;
   let v = items.filter(x => filter === 'all' || (filter === 'done') === !!x.done);
   const far = x => x.due ? dueEnd(x.due) : '9999';
   if (sort === 'new') v.reverse();
@@ -356,9 +312,9 @@ function render() {
   }).join('');
   if (html !== render.last) { render.last = html; $('list').innerHTML = html; load($('list')); }
   $('none').hidden = !!v.length;
-  if (!v.length) $('none').innerHTML = !items.length ? '<h3>最初の1つは、なんにする？</h3><p>行きたい場所、食べたいもの、いつか叶えたいこと。写真を入れると、この雑誌の表紙になります。</p>' : ql ? '<h3>見つかりませんでした</h3><p>別の言葉で検索してみてください。</p>' : filter === 'done' ? '<h3>かなえたことが、ここに並びます</h3><p>やりたいことを開いて「かなえた」を押すと記録されます。</p>' : '<h3>ぜんぶ、かなえました</h3>';
+  if (!v.length) $('none').innerHTML = !items.length ? '<h3>最初の1つは、なんにする？</h3><p>行きたい場所、食べたいもの、いつか叶えたいこと。思いついたものから書いてみてください。</p>' : ql ? '<h3>見つかりませんでした</h3><p>別の言葉で検索してみてください。</p>' : filter === 'done' ? '<h3>かなえたことが、ここに並びます</h3><p>やりたいことを開いて「かなえた」を押すと記録されます。</p>' : '<h3>ぜんぶ、かなえました</h3>';
   $('add').textContent = items.length >= MAX ? '100個そろいました' : 'やりたいことを追加する'; $('add').disabled = items.length >= MAX;
-  cover(); bar(); if ($('dv').open) detail();
+  bar(); if ($('dv').open) detail();
 }
 const show = d => { if (!d.open) d.showModal(); d.scrollTop = 0; };
 
@@ -526,7 +482,7 @@ $('st').onclick = async e => {
 };
 
 $('add').onclick = () => form(); $('open').onclick = $('bar').onclick = settings;
-$('list').onclick = $('lines').onclick = e => { const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
+$('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
 $('tools').onclick = e => { const f = e.target.dataset.f; if (!f) return; filter = f; $('tools').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); render(); };
 $('q').oninput = render;
 $('sort').onchange = e => { sort = e.target.value; try { localStorage.sort100 = sort; } catch {} render(); };
