@@ -75,23 +75,17 @@ button{background:none;border:0;padding:0;cursor:pointer;min-height:44px;-webkit
 #tools button{color:var(--soft);border-bottom:2px solid transparent}
 #tools button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
 #tools select{margin-left:auto;border:0;background:none;height:44px;font-size:16px;max-width:100%}
-#list{list-style:none;margin:0;padding:0;display:grid;gap:44px}
-#list li>button{display:block;width:100%;text-align:left;position:relative}
-#list .pic{position:relative;overflow:hidden;background:var(--blush)}
+#q{display:block;width:calc(100% - 28px);margin:0 14px 14px;height:44px;border:0;border-radius:14px;background:#f1f1f1;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+#list{list-style:none;margin:0;padding:0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+#list button{display:block;width:100%;text-align:left}
+#list .pic{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:var(--blush)}
 #list .pic img,.gal img{display:block;width:100%;height:100%;object-fit:cover}
-#list h3{font-size:22px}
-#list .meta{font-size:14px;color:var(--soft);margin-top:6px}#list .late{color:var(--red);font-weight:600}
-.full .pic{aspect-ratio:4/5}
-.full .n{position:absolute;left:12px;bottom:10px;color:#fff;font-size:112px;letter-spacing:-.05em;text-shadow:0 0 28px #0a214766}
-.full .tx{padding:14px 18px 0}.full h3{font-size:28px!important}
-.half>button{display:grid!important;grid-template-columns:58% 1fr;align-items:end;gap:16px}
-.half .pic{aspect-ratio:3/4}
-.half .n{font-size:60px;letter-spacing:-.04em;margin-bottom:12px}.half .tx{padding-right:16px}
-.half.r>button{grid-template-columns:1fr 58%}.half.r .pic{order:2}.half.r .tx{padding:0 0 0 18px}
-.text>button{display:grid!important;grid-template-columns:92px 1fr;gap:8px;align-items:start;padding:20px 18px!important;border-block:1px solid var(--ink)}
-.text+.text{margin-top:-45px}
-.text .n{font-size:60px;letter-spacing:-.05em}
-.hrt{color:var(--rose);width:46px;display:block;margin:0 0 4px -4px}
+#list .n{position:absolute;left:10px;bottom:9px;font-size:40px;letter-spacing:-.04em;color:#fff;text-shadow:0 0 14px #0a2147b0}
+#list .nop .n{inset:0;display:grid;place-items:center;font-size:88px;color:var(--ink);text-shadow:none}
+#list .pic i{position:absolute;right:8px;bottom:8px;font:700 13px/1 var(--go);background:#0a2147cc;color:#fff;border-radius:99px;padding:5px 9px}
+#list h3{font-size:16px;line-height:1.45;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#list .meta{font-size:13px;line-height:1.55;color:var(--soft);margin-top:3px}#list .late{color:var(--red);font-weight:600}
+.hrt{position:absolute;right:8px;top:8px;width:42px;color:var(--rose);background:#fff;border-radius:50%;padding:7px}
 #none{margin:8px 18px;padding:36px 22px;background:var(--blush);display:grid;gap:14px;justify-items:start}
 #none h3{font-size:24px}
 #addbar{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:auto;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#fff}
@@ -104,6 +98,7 @@ button{background:none;border:0;padding:0;cursor:pointer;min-height:44px;-webkit
     <button data-f="all" aria-pressed="true">すべて</button><button data-f="yet" aria-pressed="false">これから</button><button data-f="done" aria-pressed="false">かなえた</button>
     <select id="sort" aria-label="並べ替え"><option value="no">番号順</option><option value="new">新しい順</option><option value="due">期限が近い順</option><option value="hi">金額が高い順</option><option value="lo">金額が低い順</option></select>
   </div>
+  <input id="q" type="search" placeholder="やりたいことを検索" aria-label="やりたいことを検索" autocomplete="off">
   <div id="none" hidden></div>
   <ol id="list"></ol>
 </main>
@@ -333,17 +328,15 @@ function render() {
   if (sort === 'due') v.sort((a, b) => far(a) < far(b) ? -1 : far(a) > far(b) ? 1 : 0);
   if (sort === 'hi') v.sort((a, b) => (b.cost ?? -1) - (a.cost ?? -1));
   if (sort === 'lo') v.sort((a, b) => (a.cost ?? 1e15) - (b.cost ?? 1e15));
-  let k = 0;
+  const ql = $('q').value.normalize('NFKC').trim().toLowerCase();
+  if (ql) v = v.filter(x => (x.title + ' ' + x.memo).normalize('NFKC').toLowerCase().includes(ql));
   const html = v.map(x => {
-    const kind = x.photos.length ? ['full', 'half', 'half r'][k++ % 3] : 'text';
-    const meta = x.done ? `${jp(x.done)}にかなえた` : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('<br>');
-    const no = `<div class="n">${x.no}</div>`, body = `${x.done ? HEART('hrt') : ''}<h3>${esc(x.title)}</h3><p class="meta">${meta}</p>`;
-    const pic = x.photos.length ? `<div class="pic">${img('t', x.photos[0])}${kind === 'full' ? no : ''}</div>` : no;
-    return `<li class="${kind}"><button data-id="${esc(x.id)}">${pic}<div class="tx">${kind.startsWith('half') ? no : ''}${body}</div></button></li>`;
+    const n = x.photos.length, meta = x.done ? `${jp(x.done)}にかなえた` : [x.due && `<span class="${left(x.due) < 0 ? 'late' : ''}">${jp(x.due)}まで</span>`, x.cost != null && yen(x.cost)].filter(Boolean).join('<br>');
+    return `<li><button data-id="${esc(x.id)}"><div class="pic${n ? '' : ' nop'}">${n ? img('t', x.photos[0]) : ''}<div class="n">${x.no}</div>${n > 1 ? `<i aria-label="写真${n}枚">${n}</i>` : ''}${x.done ? HEART('hrt') : ''}</div><h3>${esc(x.title)}</h3><p class="meta">${meta}</p></button></li>`;
   }).join('');
   if (html !== render.last) { render.last = html; $('list').innerHTML = html; load($('list')); }
   $('none').hidden = !!v.length;
-  if (!v.length) $('none').innerHTML = !items.length ? '<h3>最初の1つは、なんにする？</h3><p>行きたい場所、食べたいもの、いつか叶えたいこと。写真を入れると、この雑誌の表紙になります。</p>' : filter === 'done' ? '<h3>かなえたことが、ここに並びます</h3><p>やりたいことを開いて「かなえた」を押すと記録されます。</p>' : '<h3>ぜんぶ、かなえました</h3>';
+  if (!v.length) $('none').innerHTML = !items.length ? '<h3>最初の1つは、なんにする？</h3><p>行きたい場所、食べたいもの、いつか叶えたいこと。写真を入れると、この雑誌の表紙になります。</p>' : ql ? '<h3>見つかりませんでした</h3><p>別の言葉で検索してみてください。</p>' : filter === 'done' ? '<h3>かなえたことが、ここに並びます</h3><p>やりたいことを開いて「かなえた」を押すと記録されます。</p>' : '<h3>ぜんぶ、かなえました</h3>';
   $('add').textContent = items.length >= MAX ? '100個そろいました' : 'やりたいことを追加する'; $('add').disabled = items.length >= MAX;
   cover(); bar(); if ($('dv').open) detail();
 }
@@ -515,6 +508,7 @@ $('st').onclick = async e => {
 $('add').onclick = () => form(); $('open').onclick = $('bar').onclick = settings;
 $('list').onclick = $('lines').onclick = e => { const b = e.target.closest('[data-id]'); if (b) detail(b.dataset.id); };
 $('tools').onclick = e => { const f = e.target.dataset.f; if (!f) return; filter = f; $('tools').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); render(); };
+$('q').oninput = render;
 $('sort').onchange = e => { sort = e.target.value; try { localStorage.sort100 = sort; } catch {} render(); };
 
 (async () => {
