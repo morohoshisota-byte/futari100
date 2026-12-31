@@ -52,9 +52,10 @@ select{-webkit-appearance:none;appearance:none}
 #sp .a{font:600 min(5.6vw,27px)/1.4 var(--min);letter-spacing:.06em;margin-right:-.06em;animation:spi .7s .1s ease-out both}
 #sp .b{font:600 min(10.5vw,50px)/1 var(--min);margin-top:.22em;animation:spi .8s .4s ease-out both,spz 1.6s .4s cubic-bezier(.2,.7,.2,1) both}
 #sp .b i{font:italic 700 2.3em/.9 var(--didot);letter-spacing:-.05em;margin-right:.14em}
-@keyframes spo{to{opacity:0}}@keyframes spi{from{opacity:0}}@keyframes spz{from{transform:scale(.94)}}
+#sp svg{position:absolute;left:50%;top:78%;width:34px;margin:-17px;animation:spi .5s .5s ease-out both,spr .8s steps(8) infinite}
+@keyframes spr{to{transform:rotate(360deg)}}@keyframes spo{to{opacity:0}}@keyframes spi{from{opacity:0}}@keyframes spz{from{transform:scale(.94)}}
 </style>
-<div id="sp" aria-hidden="true"><span class="a">死ぬまでに2人でしたい</span><span class="b"><i>100</i>のコト</span></div>
+<div id="sp" aria-hidden="true"><span class="a">死ぬまでに2人でしたい</span><span class="b"><i>100</i>のコト</span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"><path opacity="0.18" transform="rotate(0 16 16)" d="M16 4.500v6"/><path opacity="0.3" transform="rotate(45 16 16)" d="M16 4.500v6"/><path opacity="0.41" transform="rotate(90 16 16)" d="M16 4.500v6"/><path opacity="0.53" transform="rotate(135 16 16)" d="M16 4.500v6"/><path opacity="0.65" transform="rotate(180 16 16)" d="M16 4.500v6"/><path opacity="0.77" transform="rotate(225 16 16)" d="M16 4.500v6"/><path opacity="0.88" transform="rotate(270 16 16)" d="M16 4.500v6"/><path opacity="1.0" transform="rotate(315 16 16)" d="M16 4.500v6"/></svg></div>
 <script>
 // 2.5秒で消える。タップするとすぐ閉じる
 window.splash = new Promise(ok => {
